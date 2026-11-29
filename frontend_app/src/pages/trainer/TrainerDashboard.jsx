@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import trainerHero from '../../assets/g3.jpg';
 import {
   Box,
   Typography,
@@ -69,33 +70,49 @@ export default function TrainerDashboard() {
 
   return (
     <Box>
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-        <Box>
-          <Typography variant="h4" fontWeight={800} color="#0f172a">
-            Trainer Coach Hub: {user?.name}
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Manage your personal training roster, design workout routines, and track class attendance.
-          </Typography>
+      <Card
+        sx={{
+          mb: 4,
+          borderRadius: 4,
+          overflow: 'hidden',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+          position: 'relative',
+          color: '#ffffff',
+          backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.85) 100%), url(${trainerHero})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          p: { xs: 3, md: 4 },
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, position: 'relative', zIndex: 1 }}>
+          <Box>
+            <Typography variant="h4" fontWeight={800}>
+              Trainer Coach Hub: {user?.name} 🏋️‍♂️
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#cbd5e1', mt: 0.5 }}>
+              Manage your personal training roster, design workout routines, and track class attendance.
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Button
+              variant="contained"
+              startIcon={<AssignmentIcon />}
+              onClick={() => navigate('/trainer/workout-builder')}
+              sx={{ bgcolor: '#2563eb', fontWeight: 700 }}
+            >
+              Create Workout Plan
+            </Button>
+            <Button
+              variant="outlined"
+              startIcon={<HowToRegIcon />}
+              onClick={() => navigate('/trainer/attendance')}
+              sx={{ color: '#ffffff', borderColor: 'rgba(255,255,255,0.4)', '&:hover': { borderColor: '#ffffff', bgcolor: 'rgba(255,255,255,0.1)' } }}
+            >
+              Mark Class Attendance
+            </Button>
+          </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>
-          <Button
-            variant="contained"
-            color="primary"
-            startIcon={<AssignmentIcon />}
-            onClick={() => navigate('/trainer/workout-builder')}
-          >
-            Create Workout Plan
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<HowToRegIcon />}
-            onClick={() => navigate('/trainer/attendance')}
-          >
-            Mark Class Attendance
-          </Button>
-        </Box>
-      </Box>
+      </Card>
 
       {/* KPI Stat Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>

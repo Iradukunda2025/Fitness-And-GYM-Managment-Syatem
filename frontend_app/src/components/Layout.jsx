@@ -38,10 +38,11 @@ import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import CategoryIcon from '@mui/icons-material/Category';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import NotificationBell from './NotificationBell';
 import { useAuth } from '../context/AuthContext';
 
-const DRAWER_WIDTH = 260;
+const DRAWER_WIDTH = 270;
 
 export default function Layout() {
   const theme = useTheme();
@@ -71,38 +72,65 @@ export default function Layout() {
     navigate('/login');
   };
 
-  // Build navigation items based on user role
+  // Role Theme Color Definitions
+  const getRoleTheme = () => {
+    if (role === 'admin') {
+      return {
+        label: 'ADMINISTRATOR',
+        gradient: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+        accentColor: '#dc2626',
+        bgSubtle: 'rgba(220, 38, 38, 0.08)',
+      };
+    } else if (role === 'trainer') {
+      return {
+        label: 'COACH TRAINER',
+        gradient: 'linear-gradient(135deg, #059669 0%, #065f46 100%)',
+        accentColor: '#059669',
+        bgSubtle: 'rgba(5, 150, 105, 0.08)',
+      };
+    } else {
+      return {
+        label: 'FITNESS MEMBER',
+        gradient: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+        accentColor: '#2563eb',
+        bgSubtle: 'rgba(37, 99, 235, 0.08)',
+      };
+    }
+  };
+
+  const roleTheme = getRoleTheme();
+
+  // Navigation Items per Role
   const getNavItems = () => {
     if (role === 'admin') {
       return [
-        { title: 'Dashboard', path: '/admin/dashboard', icon: <DashboardIcon /> },
-        { title: 'User Management', path: '/admin/users', icon: <PeopleAltIcon /> },
-        { title: 'Membership Plans', path: '/admin/plans', icon: <CardMembershipIcon /> },
+        { title: 'Operations Dashboard', path: '/admin/dashboard', icon: <DashboardIcon /> },
+        { title: 'User & Member Control', path: '/admin/users', icon: <PeopleAltIcon /> },
+        { title: 'Membership Packages', path: '/admin/plans', icon: <CardMembershipIcon /> },
         { title: 'Classes & Schedules', path: '/admin/classes', icon: <CategoryIcon /> },
         { title: 'Financials & Revenue', path: '/admin/financials', icon: <ReceiptLongIcon /> },
         { title: 'Fraud & Audit Logs', path: '/admin/fraud-audit', icon: <SecurityIcon /> },
-        { title: 'System Reports', path: '/admin/reports', icon: <AssessmentIcon /> },
-        { title: 'Disputes & Support', path: '/disputes', icon: <ReportProblemIcon /> },
+        { title: 'System Analytics & Export', path: '/admin/reports', icon: <AssessmentIcon /> },
+        { title: 'Disputes & Inquiries', path: '/disputes', icon: <ReportProblemIcon /> },
       ];
     } else if (role === 'trainer') {
       return [
         { title: 'Trainer Dashboard', path: '/trainer/dashboard', icon: <DashboardIcon /> },
-        { title: 'Assigned Members', path: '/trainer/members', icon: <PeopleAltIcon /> },
+        { title: 'Assigned Clients', path: '/trainer/members', icon: <PeopleAltIcon /> },
         { title: 'Workout Plan Builder', path: '/trainer/workout-builder', icon: <AssignmentIcon /> },
-        { title: 'Class Attendance', path: '/trainer/attendance', icon: <HowToRegIcon /> },
-        { title: 'Client Messages', path: '/messages', icon: <ChatIcon /> },
-        { title: 'My Profile', path: '/profile', icon: <AccountCircleIcon /> },
+        { title: 'Class Attendance Log', path: '/trainer/attendance', icon: <HowToRegIcon /> },
+        { title: 'Direct Member Chat', path: '/messages', icon: <ChatIcon /> },
+        { title: 'My Trainer Profile', path: '/profile', icon: <AccountCircleIcon /> },
       ];
     } else {
-      // Default / Member
       return [
-        { title: 'Dashboard', path: '/member/dashboard', icon: <DashboardIcon /> },
+        { title: 'Member Dashboard', path: '/member/dashboard', icon: <DashboardIcon /> },
         { title: 'Membership & Plans', path: '/member/memberships', icon: <CardMembershipIcon /> },
         { title: 'Classes & Bookings', path: '/member/classes', icon: <EventAvailableIcon /> },
-        { title: 'Workout Plans', path: '/member/workouts', icon: <FitnessCenterIcon /> },
-        { title: 'Fitness Progress', path: '/member/progress', icon: <ShowChartIcon /> },
+        { title: 'My Workout Plans', path: '/member/workouts', icon: <FitnessCenterIcon /> },
+        { title: 'Fitness Metrics & BMI', path: '/member/progress', icon: <ShowChartIcon /> },
         { title: 'Invoices & Receipts', path: '/member/payments', icon: <ReceiptLongIcon /> },
-        { title: 'Trainer Chat', path: '/messages', icon: <ChatIcon /> },
+        { title: 'Coach Messages', path: '/messages', icon: <ChatIcon /> },
         { title: 'Disputes & Support', path: '/disputes', icon: <ReportProblemIcon /> },
         { title: 'My Profile', path: '/profile', icon: <AccountCircleIcon /> },
       ];
@@ -110,6 +138,7 @@ export default function Layout() {
   };
 
   const navItems = getNavItems();
+  const currentNav = navItems.find((n) => n.path === location.pathname);
 
   const drawerContent = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#ffffff' }}>
@@ -117,15 +146,15 @@ export default function Layout() {
       <Box sx={{ p: 2.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
         <Box
           sx={{
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             borderRadius: 2.5,
-            bgcolor: 'primary.main',
+            background: roleTheme.gradient,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: '#fff',
-            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.35)',
+            boxShadow: `0 4px 14px ${roleTheme.accentColor}40`,
           }}
         >
           <FitnessCenterIcon fontSize="medium" />
@@ -141,19 +170,39 @@ export default function Layout() {
       </Box>
 
       {/* Role Indicator Banner */}
-      <Box sx={{ px: 2.5, py: 1 }}>
-        <Chip
-          label={`${(role || 'member').toUpperCase()} PORTAL`}
-          color={role === 'admin' ? 'error' : role === 'trainer' ? 'secondary' : 'primary'}
-          size="small"
-          sx={{ fontWeight: 700, fontSize: '0.68rem', width: '100%', borderRadius: 1.5 }}
-        />
+      <Box sx={{ px: 2.5, py: 0.5 }}>
+        <Box
+          sx={{
+            p: 1.2,
+            borderRadius: 2,
+            background: roleTheme.gradient,
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Typography variant="caption" sx={{ fontWeight: 800, letterSpacing: 0.8, fontSize: '0.72rem' }}>
+            {roleTheme.label}
+          </Typography>
+          <Chip
+            label={user?.status ? user.status.toUpperCase() : 'ACTIVE'}
+            size="small"
+            sx={{
+              height: 18,
+              fontSize: '0.62rem',
+              fontWeight: 800,
+              bgcolor: 'rgba(255, 255, 255, 0.25)',
+              color: '#ffffff',
+            }}
+          />
+        </Box>
       </Box>
 
-      <Divider sx={{ my: 1, borderColor: '#f1f5f9' }} />
+      <Divider sx={{ my: 1.5, borderColor: '#f1f5f9' }} />
 
-      {/* Nav List */}
-      <List sx={{ px: 1.5, flexGrow: 1 }}>
+      {/* Navigation List */}
+      <List sx={{ px: 1.5, flexGrow: 1, overflowY: 'auto' }}>
         {navItems.map((item) => {
           const isSelected = location.pathname === item.path;
           return (
@@ -165,21 +214,22 @@ export default function Layout() {
                 }}
                 sx={{
                   borderRadius: 2,
-                  py: 1,
+                  py: 1.1,
                   px: 1.5,
-                  bgcolor: isSelected ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
-                  color: isSelected ? 'primary.main' : '#475569',
+                  bgcolor: isSelected ? roleTheme.bgSubtle : 'transparent',
+                  color: isSelected ? roleTheme.accentColor : '#475569',
                   fontWeight: isSelected ? 700 : 500,
+                  borderLeft: isSelected ? `3px solid ${roleTheme.accentColor}` : '3px solid transparent',
                   '&:hover': {
-                    bgcolor: isSelected ? 'rgba(37, 99, 235, 0.12)' : '#f8fafc',
-                    color: 'primary.main',
+                    bgcolor: isSelected ? roleTheme.bgSubtle : '#f8fafc',
+                    color: roleTheme.accentColor,
                   },
                 }}
               >
                 <ListItemIcon
                   sx={{
-                    minWidth: 38,
-                    color: isSelected ? 'primary.main' : '#64748b',
+                    minWidth: 36,
+                    color: isSelected ? roleTheme.accentColor : '#64748b',
                   }}
                 >
                   {item.icon}
@@ -187,7 +237,7 @@ export default function Layout() {
                 <ListItemText
                   primary={item.title}
                   primaryTypographyProps={{
-                    fontSize: '0.88rem',
+                    fontSize: '0.86rem',
                     fontWeight: isSelected ? 700 : 500,
                   }}
                 />
@@ -199,16 +249,38 @@ export default function Layout() {
 
       <Divider sx={{ my: 1, borderColor: '#f1f5f9' }} />
 
+      {/* Public Home Quick Link */}
+      <Box sx={{ px: 2, pb: 1 }}>
+        <ListItemButton
+          onClick={() => navigate('/')}
+          sx={{
+            borderRadius: 2,
+            py: 0.8,
+            px: 1.5,
+            color: '#64748b',
+            '&:hover': { bgcolor: '#f1f5f9', color: '#0f172a' },
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: 32, color: 'inherit' }}>
+            <OpenInNewIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText
+            primary="Public Landing Page"
+            primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 600 }}
+          />
+        </ListItemButton>
+      </Box>
+
       {/* User Info Bar at Bottom of Sidebar */}
-      <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: '#f8fafc', m: 1.5, borderRadius: 2 }}>
+      <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: '#f8fafc', m: 1.5, borderRadius: 2.5, border: '1px solid #e2e8f0' }}>
         <Avatar
-          sx={{ width: 38, height: 38, bgcolor: 'primary.main', fontWeight: 700 }}
+          sx={{ width: 38, height: 38, background: roleTheme.gradient, fontWeight: 700, fontSize: '0.95rem' }}
           src={user?.avatar ? `/storage/${user.avatar}` : undefined}
         >
           {user?.name?.charAt(0) || 'U'}
         </Avatar>
         <Box sx={{ overflow: 'hidden', flexGrow: 1 }}>
-          <Typography variant="body2" fontWeight={700} noWrap sx={{ color: '#1e293b' }}>
+          <Typography variant="body2" fontWeight={700} noWrap sx={{ color: '#0f172a' }}>
             {user?.name || 'User'}
           </Typography>
           <Typography variant="caption" color="text.secondary" noWrap display="block">
@@ -223,44 +295,59 @@ export default function Layout() {
   );
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f8fafc' }}>
-      {/* Top App Bar */}
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f8fafc', flexDirection: 'column' }}>
+      {/* Top Application Header Bar */}
       <AppBar
         position="fixed"
         elevation={0}
         sx={{
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
           ml: { md: `${DRAWER_WIDTH}px` },
-          bgcolor: 'rgba(255, 255, 255, 0.85)',
-          backdropFilter: 'blur(10px)',
+          bgcolor: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(12px)',
           borderBottom: '1px solid #e2e8f0',
-          color: '#1e293b',
+          color: '#0f172a',
+          zIndex: (t) => t.zIndex.drawer + 1,
         }}
       >
-        <Toolbar sx={{ justifyContent: 'space-between', minHeight: 64 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Toolbar sx={{ justifyContent: 'space-between', minHeight: { xs: 56, sm: 64 }, px: { xs: 2, sm: 3 } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <IconButton
               color="inherit"
               aria-label="open drawer"
               edge="start"
               onClick={handleDrawerToggle}
-              sx={{ mr: 2, display: { md: 'none' } }}
+              sx={{ display: { md: 'none' } }}
             >
               <MenuIcon />
             </IconButton>
-            <Typography variant="subtitle1" fontWeight={700} sx={{ color: '#0f172a' }}>
-              {navItems.find((n) => n.path === location.pathname)?.title || 'ApexFit Platform'}
-            </Typography>
+
+            <Box>
+              <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#0f172a', lineHeight: 1.2 }}>
+                {currentNav?.title || 'ApexFit Platform'}
+              </Typography>
+              <Typography variant="caption" sx={{ color: '#64748b', display: { xs: 'none', sm: 'block' } }}>
+                Active Session: <strong>{user?.name}</strong> • Role: <strong>{roleTheme.label}</strong>
+              </Typography>
+            </Box>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            {/* Notification Dropdown */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            {/* Notification Dropdown with live badge */}
             <NotificationBell />
 
-            {/* Profile Dropdown */}
-            <IconButton onClick={handleProfileMenuOpen} sx={{ p: 0.5, ml: 1 }}>
+            {/* User Profile Menu Avatar */}
+            <IconButton
+              onClick={handleProfileMenuOpen}
+              sx={{
+                p: 0.5,
+                border: `2px solid ${roleTheme.accentColor}30`,
+                transition: 'all 0.2s',
+                '&:hover': { borderColor: roleTheme.accentColor },
+              }}
+            >
               <Avatar
-                sx={{ width: 34, height: 34, bgcolor: 'primary.dark', fontSize: '0.85rem' }}
+                sx={{ width: 34, height: 34, background: roleTheme.gradient, fontSize: '0.85rem', fontWeight: 700 }}
                 src={user?.avatar ? `/storage/${user.avatar}` : undefined}
               >
                 {user?.name?.charAt(0) || 'U'}
@@ -273,25 +360,57 @@ export default function Layout() {
               onClose={handleProfileMenuClose}
               transformOrigin={{ horizontal: 'right', vertical: 'top' }}
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-              PaperProps={{ sx: { width: 200, mt: 1, borderRadius: 2 } }}
+              PaperProps={{
+                sx: {
+                  width: 230,
+                  mt: 1.5,
+                  borderRadius: 3,
+                  boxShadow: '0 12px 30px rgba(0,0,0,0.12)',
+                  border: '1px solid #e2e8f0',
+                },
+              }}
             >
-              <MenuItem onClick={() => { handleProfileMenuClose(); navigate('/profile'); }}>
+              <Box sx={{ px: 2, py: 1.5 }}>
+                <Typography variant="subtitle2" fontWeight={800} noWrap>
+                  {user?.name}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" noWrap display="block">
+                  {user?.email}
+                </Typography>
+                <Chip
+                  label={roleTheme.label}
+                  size="small"
+                  sx={{
+                    mt: 1,
+                    height: 20,
+                    fontSize: '0.65rem',
+                    fontWeight: 800,
+                    bgcolor: roleTheme.bgSubtle,
+                    color: roleTheme.accentColor,
+                  }}
+                />
+              </Box>
+              <Divider />
+              <MenuItem onClick={() => { handleProfileMenuClose(); navigate('/profile'); }} sx={{ py: 1 }}>
                 <ListItemIcon><AccountCircleIcon fontSize="small" /></ListItemIcon>
-                My Profile
+                My Account Profile
+              </MenuItem>
+              <MenuItem onClick={() => { handleProfileMenuClose(); navigate('/disputes'); }} sx={{ py: 1 }}>
+                <ListItemIcon><ReportProblemIcon fontSize="small" /></ListItemIcon>
+                Support & Inquiries
               </MenuItem>
               <Divider />
-              <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+              <MenuItem onClick={handleLogout} sx={{ color: 'error.main', py: 1 }}>
                 <ListItemIcon><ExitToAppIcon fontSize="small" color="error" /></ListItemIcon>
-                Log Out
+                Sign Out
               </MenuItem>
             </Menu>
           </Box>
         </Toolbar>
       </AppBar>
 
-      {/* Navigation Drawers */}
+      {/* Sidebar Navigation Drawers */}
       <Box component="nav" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
-        {/* Mobile Drawer */}
         <Drawer
           variant="temporary"
           open={mobileOpen}
@@ -305,7 +424,6 @@ export default function Layout() {
           {drawerContent}
         </Drawer>
 
-        {/* Desktop Permanent Drawer */}
         <Drawer
           variant="permanent"
           sx={{
@@ -318,21 +436,58 @@ export default function Layout() {
         </Drawer>
       </Box>
 
-      {/* Main Content Area */}
+      {/* Main Workspace Area with Unified Professional Layout & Footer */}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
-          p: { xs: 2, sm: 3, md: 4 },
+          display: 'flex',
+          flexDirection: 'column',
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          mt: '64px',
+          ml: { md: `${DRAWER_WIDTH}px` },
+          mt: { xs: '56px', sm: '64px' },
           bgcolor: '#f8fafc',
           minHeight: 'calc(100vh - 64px)',
         }}
       >
-        <Container maxWidth="xl" sx={{ p: 0 }}>
+        <Container maxWidth="xl" sx={{ p: { xs: 2, sm: 3, md: 4 }, flexGrow: 1 }}>
           <Outlet />
         </Container>
+
+        {/* Professional Global Footer for All Portals */}
+        <Box
+          component="footer"
+          sx={{
+            py: 3,
+            px: { xs: 2, sm: 4 },
+            bgcolor: '#ffffff',
+            borderTop: '1px solid #e2e8f0',
+            mt: 'auto',
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 1.5,
+              maxWidth: 'xl',
+              mx: 'auto',
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <FitnessCenterIcon sx={{ color: roleTheme.accentColor, fontSize: 20 }} />
+              <Typography variant="body2" fontWeight={700} sx={{ color: '#0f172a' }}>
+                ApexFit Gym Management System
+              </Typography>
+            </Box>
+
+            <Typography variant="caption" sx={{ color: '#64748b', textAlign: { xs: 'center', sm: 'right' } }}>
+              TVET Level 7 ITLAW701 • Advanced Web Application • © {new Date().getFullYear()} All Rights Reserved
+            </Typography>
+          </Box>
+        </Box>
       </Box>
     </Box>
   );

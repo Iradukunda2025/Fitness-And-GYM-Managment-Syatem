@@ -1,6 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
-
+import classHero1 from '../../assets/g2.jpg';
+import classHero2 from '../../assets/g5.jpg';
+import classHero3 from '../../assets/g1.jpg';
 import {
   Box,
   Typography,
@@ -216,35 +218,37 @@ export default function Classes() {
   return (
     <Box>
 
-      {/* PAGE HEADER */}
-      <Box
+      {/* PAGE HEADER with Career Photo Banner */}
+      <Card
         sx={{
           mb: 4,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 2
+          borderRadius: 4,
+          overflow: 'hidden',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+          position: 'relative',
+          color: '#ffffff',
+          backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.85) 100%), url(${classHero1})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          p: { xs: 3, md: 4 },
         }}
       >
         <Box>
           <Typography
             variant="h4"
             fontWeight={800}
-            color="#0f172a"
           >
-            Fitness Classes & Schedules
+            Fitness Classes & Schedules 🏃‍♀️
           </Typography>
 
           <Typography
             variant="body1"
-            color="text.secondary"
+            sx={{ color: '#cbd5e1', mt: 0.5 }}
           >
-            Explore daily instructor-led fitness sessions,
-            reserve available slots, and check in upon arrival.
+            Explore daily instructor-led fitness sessions, reserve available slots, and check in upon arrival.
           </Typography>
         </Box>
-      </Box>
+      </Card>
 
       {/* FEEDBACK */}
       {actionMessage.text && (
@@ -334,8 +338,10 @@ export default function Classes() {
                 </Paper>
               </Grid>
             ) : (
-              filteredSchedules.map((s) => {
+              filteredSchedules.map((s, idx) => {
                 const gymClass = s.gym_class || {};
+                const photos = [classHero1, classHero2, classHero3];
+                const cardImg = photos[idx % photos.length];
 
                 const isAlreadyBooked = bookings.some(
                   (b) =>
@@ -359,11 +365,23 @@ export default function Classes() {
                         display: 'flex',
                         flexDirection: 'column',
                         borderRadius: 4,
+                        overflow: 'hidden',
+                        boxShadow: '0 8px 24px rgba(0,0,0,0.06)',
                         border: isAlreadyBooked
                           ? '2px solid #10b981'
                           : '1px solid #e2e8f0'
                       }}
                     >
+                      <Box
+                        component="img"
+                        src={cardImg}
+                        alt={gymClass.name}
+                        sx={{
+                          width: '100%',
+                          height: 160,
+                          objectFit: 'cover'
+                        }}
+                      />
                       <CardContent sx={{ p: 3, flexGrow: 1 }}>
 
                         {/* CATEGORY AND AVAILABILITY */}

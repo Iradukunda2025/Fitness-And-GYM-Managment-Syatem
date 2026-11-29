@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import membershipHero from '../../assets/g4.jpg';
 import {
   Box,
   Typography,
@@ -132,14 +133,27 @@ export default function Memberships() {
 
   return (
     <Box>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight={800} color="#0f172a">
-          Gym Membership & Subscription Packages
+      <Card
+        sx={{
+          mb: 4,
+          borderRadius: 4,
+          overflow: 'hidden',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+          position: 'relative',
+          color: '#ffffff',
+          backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.85) 100%), url(${membershipHero})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          p: { xs: 3, md: 4 },
+        }}
+      >
+        <Typography variant="h4" fontWeight={800}>
+          Gym Membership & Subscription Packages 💳
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" sx={{ color: '#cbd5e1', mt: 0.5 }}>
           Choose a suitable membership package to unlock unlimited facility access, personal trainer coaching, and group classes.
         </Typography>
-      </Box>
+      </Card>
 
       {/* Active Membership Overview Card */}
       {activeMembership ? (

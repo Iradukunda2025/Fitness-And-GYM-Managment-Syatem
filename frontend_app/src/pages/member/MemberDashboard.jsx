@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import bannerImg from '../../assets/g4.jpg';
 import {
   Box,
   Grid,
@@ -108,33 +109,50 @@ export default function MemberDashboard() {
 
   return (
     <Box>
-      {/* Welcome Header */}
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-        <Box>
-          <Typography variant="h4" fontWeight={800} color="#0f172a">
-            Welcome back, {user?.name?.split(' ')[0]}! 💪
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Here is your daily fitness progress, workout schedule, and membership status.
-          </Typography>
+      {/* Welcome Header with Professional Career Photo Banner */}
+      <Card
+        sx={{
+          mb: 4,
+          borderRadius: 4,
+          overflow: 'hidden',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+          position: 'relative',
+          color: '#ffffff',
+          backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.85) 100%), url(${bannerImg})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          p: { xs: 3, md: 4 },
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, position: 'relative', zIndex: 1 }}>
+          <Box>
+            <Typography variant="h4" fontWeight={800}>
+              Welcome back, {user?.name?.split(' ')[0]}! 💪
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#cbd5e1', mt: 0.5 }}>
+              Here is your daily fitness progress, workout schedule, and membership status.
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Button
+              variant="outlined"
+              startIcon={<EventAvailableIcon />}
+              onClick={() => navigate('/member/classes')}
+              sx={{ color: '#ffffff', borderColor: 'rgba(255,255,255,0.4)', '&:hover': { borderColor: '#ffffff', bgcolor: 'rgba(255,255,255,0.1)' } }}
+            >
+              Book a Class
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<FitnessCenterIcon />}
+              onClick={() => navigate('/member/workouts')}
+              sx={{ bgcolor: '#2563eb', fontWeight: 700 }}
+            >
+              My Workout Plans
+            </Button>
+          </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>
-          <Button
-            variant="outlined"
-            startIcon={<EventAvailableIcon />}
-            onClick={() => navigate('/member/classes')}
-          >
-            Book a Class
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<FitnessCenterIcon />}
-            onClick={() => navigate('/member/workouts')}
-          >
-            My Workout Plans
-          </Button>
-        </Box>
-      </Box>
+      </Card>
 
       {/* Expiry Warning / Non-active Alert */}
       {!isMembershipActive && (

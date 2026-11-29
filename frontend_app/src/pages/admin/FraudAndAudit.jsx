@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Box,
+  Box, Grid,
   Typography,
   Card,
   CardContent,

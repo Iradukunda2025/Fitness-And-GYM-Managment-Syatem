@@ -15,10 +15,13 @@ import {
   IconButton,
   Paper,
   CircularProgress,
-  Chip
+  Chip,
+  Snackbar,
+  Alert
 } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import ChatIcon from '@mui/icons-material/Chat';
+import AttachmentIcon from '@mui/icons-material/Attachment';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
@@ -28,6 +31,8 @@ export default function Messages() {
   const [activeConversation, setActiveConversation] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
+  const [messageScope, setMessageScope] = useState('private');
+  const fileInputRef = React.useRef(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef(null);

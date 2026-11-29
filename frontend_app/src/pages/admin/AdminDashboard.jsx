@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import adminBannerImg from '../../assets/g1.jpg';
 import {
   Box,
   Typography,
@@ -75,32 +76,49 @@ export default function AdminDashboard() {
 
   return (
     <Box>
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-        <Box>
-          <Typography variant="h4" fontWeight={800} color="#0f172a">
-            Executive Operations Dashboard
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            High-level metrics on membership subscriptions, collected gym revenue, facility attendance, and trainer allocations.
-          </Typography>
+      <Card
+        sx={{
+          mb: 4,
+          borderRadius: 4,
+          overflow: 'hidden',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+          position: 'relative',
+          color: '#ffffff',
+          backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 58, 138, 0.88) 100%), url(${adminBannerImg})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          p: { xs: 3, md: 4 },
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, position: 'relative', zIndex: 1 }}>
+          <Box>
+            <Typography variant="h4" fontWeight={800}>
+              Executive Operations Dashboard 📊
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#cbd5e1', mt: 0.5 }}>
+              High-level metrics on membership subscriptions, collected gym revenue, facility attendance, and trainer allocations.
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Button
+              variant="outlined"
+              startIcon={<SecurityIcon />}
+              onClick={() => navigate('/admin/fraud-audit')}
+              sx={{ color: '#ffffff', borderColor: 'rgba(255,255,255,0.4)', '&:hover': { borderColor: '#ffffff', bgcolor: 'rgba(255,255,255,0.1)' } }}
+            >
+              Fraud & Audit
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AssessmentIcon />}
+              onClick={() => navigate('/admin/reports')}
+              sx={{ bgcolor: '#2563eb', fontWeight: 700 }}
+            >
+              Export Reports (CSV)
+            </Button>
+          </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>
-          <Button
-            variant="outlined"
-            startIcon={<SecurityIcon />}
-            onClick={() => navigate('/admin/fraud-audit')}
-          >
-            Fraud & Audit
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<AssessmentIcon />}
-            onClick={() => navigate('/admin/reports')}
-          >
-            Export Reports (CSV)
-          </Button>
-        </Box>
-      </Box>
+      </Card>
 
       {/* KPI Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>

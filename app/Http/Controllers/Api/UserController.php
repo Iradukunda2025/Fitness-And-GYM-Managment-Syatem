@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MemberProfile;
+use App\Models\Notification;
 use App\Models\TrainerProfile;
 use App\Models\User;
 use App\Services\AuditService;
@@ -30,8 +31,8 @@ class UserController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
@@ -67,7 +68,22 @@ class UserController extends Controller
             'availability_status' => 'nullable|in:available,busy,on_leave',
         ]);
 
-        $user = DB::transaction(function () use ($validated, $request) {
+        $assignedTrainer = null;
+        if ($validated['role'] === 'member' && ! empty($validated['assigned_trainer_id'])) {
+            $assignedTrainer = User::whereKey($validated['assigned_trainer_id'])
+                ->where('role', 'trainer')
+                ->where('status', 'active')
+                ->first();
+
+            if ($assignedTrainer === null) {
+                return response()->json([
+                    'message' => 'The selected trainer must be active.',
+                    'errors' => ['assigned_trainer_id' => ['The selected trainer must be active.']],
+                ], 422);
+            }
+        }
+
+        $user = DB::transaction(function () use ($validated, $request, $assignedTrainer) {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -88,8 +104,12 @@ class UserController extends Controller
                     'emergency_contact_relation' => $validated['emergency_contact_relation'] ?? null,
                     'fitness_goals' => $validated['fitness_goals'] ?? null,
                     'health_notes' => $validated['health_notes'] ?? null,
-                    'assigned_trainer_id' => $validated['assigned_trainer_id'] ?? null,
+                    'assigned_trainer_id' => $assignedTrainer?->id,
                 ]);
+
+                if ($assignedTrainer !== null) {
+                    $this->notifyTrainerAssignmentChanged($user, null, $assignedTrainer);
+                }
             } elseif ($user->role === 'trainer') {
                 TrainerProfile::create([
                     'user_id' => $user->id,
@@ -110,7 +130,7 @@ class UserController extends Controller
         });
 
         return response()->json([
-            'message' => ucfirst($user->role) . ' account created successfully.',
+            'message' => ucfirst($user->role).' account created successfully.',
             'user' => $user->load(['memberProfile', 'trainerProfile']),
         ], 201);
     }
@@ -134,6 +154,8 @@ class UserController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $user = User::findOrFail($id);
+        $previousStatus = $user->status;
+        $previousTrainerId = $user->isMember() ? $user->memberProfile?->assigned_trainer_id : null;
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
@@ -156,6 +178,21 @@ class UserController extends Controller
             'availability_status' => 'nullable|in:available,busy,on_leave',
         ]);
 
+        $newTrainer = null;
+        if ($user->isMember() && array_key_exists('assigned_trainer_id', $validated) && $validated['assigned_trainer_id'] !== null) {
+            $newTrainer = User::whereKey($validated['assigned_trainer_id'])
+                ->where('role', 'trainer')
+                ->where('status', 'active')
+                ->first();
+
+            if ($newTrainer === null) {
+                return response()->json([
+                    'message' => 'The selected trainer must be active.',
+                    'errors' => ['assigned_trainer_id' => ['The selected trainer must be active.']],
+                ], 422);
+            }
+        }
+
         $user->update([
             'name' => $validated['name'] ?? $user->name,
             'email' => $validated['email'] ?? $user->email,
@@ -175,9 +212,16 @@ class UserController extends Controller
                     'emergency_contact_relation' => $validated['emergency_contact_relation'] ?? null,
                     'fitness_goals' => $validated['fitness_goals'] ?? null,
                     'health_notes' => $validated['health_notes'] ?? null,
-                    'assigned_trainer_id' => $validated['assigned_trainer_id'] ?? null,
+                    'assigned_trainer_id' => array_key_exists('assigned_trainer_id', $validated)
+                        ? $newTrainer?->id
+                        : $previousTrainerId,
                 ]
             );
+
+            if (array_key_exists('assigned_trainer_id', $validated) && $previousTrainerId !== $newTrainer?->id) {
+                $previousTrainer = $previousTrainerId === null ? null : User::find($previousTrainerId);
+                $this->notifyTrainerAssignmentChanged($user, $previousTrainer, $newTrainer);
+            }
         } elseif ($user->isTrainer()) {
             $user->trainerProfile()->updateOrCreate(
                 ['user_id' => $user->id],
@@ -189,6 +233,10 @@ class UserController extends Controller
                     'availability_status' => $validated['availability_status'] ?? 'available',
                 ]
             );
+        }
+
+        if ($previousStatus !== $user->status) {
+            $this->notifyAccountStatusChanged($user, $previousStatus, $user->status);
         }
 
         AuditService::log($request->user()?->id, 'update_user', 'User', $user->id);
@@ -207,6 +255,10 @@ class UserController extends Controller
         $oldStatus = $user->status;
         $user->update(['status' => $request->status]);
 
+        if ($oldStatus !== $user->status) {
+            $this->notifyAccountStatusChanged($user, $oldStatus, $user->status);
+        }
+
         AuditService::log($request->user()?->id, 'update_user_status', 'User', $user->id, [
             'old' => $oldStatus,
             'new' => $request->status,
@@ -223,13 +275,34 @@ class UserController extends Controller
         $request->validate(['trainer_id' => 'nullable|exists:users,id']);
 
         $member = User::where('role', 'member')->findOrFail($memberId);
+        $previousTrainerId = $member->memberProfile?->assigned_trainer_id;
+        $trainer = null;
+        if ($request->filled('trainer_id')) {
+            $trainer = User::whereKey($request->integer('trainer_id'))
+                ->where('role', 'trainer')
+                ->where('status', 'active')
+                ->first();
+
+            if ($trainer === null) {
+                return response()->json([
+                    'message' => 'The selected trainer must be active.',
+                    'errors' => ['trainer_id' => ['The selected trainer must be active.']],
+                ], 422);
+            }
+        }
+
         $member->memberProfile()->updateOrCreate(
             ['user_id' => $member->id],
-            ['assigned_trainer_id' => $request->trainer_id]
+            ['assigned_trainer_id' => $trainer?->id]
         );
 
+        if ($previousTrainerId !== $trainer?->id) {
+            $previousTrainer = $previousTrainerId === null ? null : User::find($previousTrainerId);
+            $this->notifyTrainerAssignmentChanged($member, $previousTrainer, $trainer);
+        }
+
         AuditService::log($request->user()?->id, 'assign_trainer', 'User', $member->id, [
-            'trainer_id' => $request->trainer_id,
+            'trainer_id' => $trainer?->id,
         ]);
 
         return response()->json([
@@ -251,7 +324,7 @@ class UserController extends Controller
     public function assignedMembers(Request $request): JsonResponse
     {
         $trainer = $request->user();
-        if (!$trainer->isTrainer() && !$trainer->isAdmin()) {
+        if (! $trainer->isTrainer() && ! $trainer->isAdmin()) {
             return response()->json(['message' => 'Unauthorized.'], 403);
         }
 
@@ -261,9 +334,57 @@ class UserController extends Controller
                     $q->where('assigned_trainer_id', $trainer->id);
                 }
             })
-            ->with(['memberProfile', 'activeMembership.plan', 'fitnessMetrics' => fn($q) => $q->latest()->limit(1)])
+            ->with(['memberProfile', 'activeMembership.plan', 'fitnessMetrics' => fn ($q) => $q->latest()->limit(1)])
             ->get();
 
         return response()->json($members);
+    }
+
+    private function notifyAccountStatusChanged(User $user, string $oldStatus, string $newStatus): void
+    {
+        $isTrainerApproval = $user->isTrainer() && $oldStatus === 'pending' && $newStatus === 'active';
+
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => $isTrainerApproval ? 'Trainer account approved' : 'Account status updated',
+            'message' => $isTrainerApproval
+                ? 'Your trainer application was approved. You can now sign in.'
+                : "Your account status changed from {$oldStatus} to {$newStatus}.",
+            'type' => 'account',
+            'link_url' => '/profile',
+        ]);
+    }
+
+    private function notifyTrainerAssignmentChanged(User $member, ?User $previousTrainer, ?User $newTrainer): void
+    {
+        Notification::create([
+            'user_id' => $member->id,
+            'title' => 'Trainer assignment updated',
+            'message' => $newTrainer === null
+                ? 'Your trainer assignment has been removed.'
+                : "Your assigned trainer is now {$newTrainer->name}.",
+            'type' => 'trainer',
+            'link_url' => '/member/dashboard',
+        ]);
+
+        if ($previousTrainer !== null && $previousTrainer->id !== $newTrainer?->id) {
+            Notification::create([
+                'user_id' => $previousTrainer->id,
+                'title' => 'Member assignment updated',
+                'message' => "{$member->name} is no longer assigned to you.",
+                'type' => 'trainer',
+                'link_url' => '/trainer/dashboard',
+            ]);
+        }
+
+        if ($newTrainer !== null && $newTrainer->id !== $previousTrainer?->id) {
+            Notification::create([
+                'user_id' => $newTrainer->id,
+                'title' => 'New member assigned',
+                'message' => "{$member->name} has been assigned to you.",
+                'type' => 'trainer',
+                'link_url' => '/trainer/dashboard',
+            ]);
+        }
     }
 }

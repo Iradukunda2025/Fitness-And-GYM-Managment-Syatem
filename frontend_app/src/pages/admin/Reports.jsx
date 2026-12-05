@@ -201,7 +201,7 @@ export default function Reports() {
                 onClick={() =>
                   handleDownloadCsv(
                     '/reports/export/members',
-                    `apexfit_members_${new Date().toISOString().split('T')[0]}.csv`,
+                    `fitcore_members_${new Date().toISOString().split('T')[0]}.csv`,
                     'members'
                   )
                 }
@@ -285,7 +285,7 @@ export default function Reports() {
                 onClick={() =>
                   handleDownloadCsv(
                     '/reports/export/attendance',
-                    `apexfit_attendance_${new Date().toISOString().split('T')[0]}.csv`,
+                    `fitcore_attendance_${new Date().toISOString().split('T')[0]}.csv`,
                     'attendance'
                   )
                 }
@@ -369,7 +369,7 @@ export default function Reports() {
                 onClick={() =>
                   handleDownloadCsv(
                     '/reports/export/payments',
-                    `apexfit_payments_${new Date().toISOString().split('T')[0]}.csv`,
+                    `fitcore_payments_${new Date().toISOString().split('T')[0]}.csv`,
                     'payments'
                   )
                 }
@@ -384,55 +384,6 @@ export default function Reports() {
 
       </Grid>
 
-      {/* Institutional Assessment Note Card */}
-      <Card
-        sx={{
-          borderRadius: 4,
-          bgcolor: '#f8fafc',
-          border: '1px solid #e2e8f0'
-        }}
-      >
-        <CardContent sx={{ p: 4 }}>
-          <Typography variant="subtitle1" fontWeight={700} gutterBottom>
-            Institutional Academic Accreditation Summary
-          </Typography>
-
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            This platform was engineered in compliance with TVET Certificate
-            VII in Information Technology, Module ITLAW701 – Advanced Web
-            Technologies, RP Karongi College.
-          </Typography>
-
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={4}>
-              <Typography variant="caption" color="text.secondary" display="block">
-                SECTOR & SUB-SECTOR
-              </Typography>
-              <Typography variant="body2" fontWeight={600}>
-                ICT / Information Technology (IT)
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Typography variant="caption" color="text.secondary" display="block">
-                CERTIFICATE & LEVEL
-              </Typography>
-              <Typography variant="body2" fontWeight={600}>
-                TVET Certificate VII / Level 7 IT (Year 3)
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Typography variant="caption" color="text.secondary" display="block">
-                TRAINER / ASSESSOR
-              </Typography>
-              <Typography variant="body2" fontWeight={600}>
-                SAFARI Cyprien
-              </Typography>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
 
     </Box>
   );

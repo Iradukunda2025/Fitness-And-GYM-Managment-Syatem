@@ -1,25 +1,37 @@
 import React, { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
-import registerHero from '../assets/g2.jpg';
-import gymBackground from '../assets/g4.jpg';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Alert,
   Box,
+  Button,
   Card,
   CardContent,
-  Typography,
-  TextField,
-  Button,
-  Grid,
-  Alert,
-  MenuItem,
   CircularProgress,
   Container,
   Divider,
+  MenuItem,
+  TextField,
+  Typography,
 } from '@mui/material';
-import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useAuth } from '../context/AuthContext';
+
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: 2,
+    bgcolor: '#fff',
+  },
+};
+
+const twoColumnGrid = {
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+  gap: 2,
+};
 
 export default function Register() {
   const navigate = useNavigate();
@@ -28,9 +40,10 @@ export default function Register() {
     name: '',
     email: '',
     phone: '',
+    role: '',
     password: '',
     password_confirmation: '',
-    gender: 'male',
+    gender: '',
     date_of_birth: '',
     address: '',
     emergency_contact_name: '',
@@ -38,17 +51,20 @@ export default function Register() {
     emergency_contact_relation: '',
     fitness_goals: '',
     health_notes: '',
+    bio: '',
+    specialties: '',
+    years_of_experience: '',
+    qualifications: '',
   });
-
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (event) => {
+    setFormData({ ...formData, [event.target.name]: event.target.value });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
 
     if (formData.password !== formData.password_confirmation) {
@@ -58,15 +74,19 @@ export default function Register() {
 
     setLoading(true);
     try {
-      await register(formData);
-      navigate('/member/dashboard');
-    } catch (err) {
-      const errRes = err.response?.data;
-      if (errRes?.errors) {
-        const firstErrorKey = Object.keys(errRes.errors)[0];
-        setError(errRes.errors[firstErrorKey][0]);
+      const response = await register(formData);
+      navigate('/login', {
+        replace: true,
+        state: { registrationMessage: response.message },
+      });
+    } catch (registrationError) {
+      const response = registrationError.response?.data;
+
+      if (response?.errors) {
+        const firstError = Object.values(response.errors)[0];
+        setError(firstError[0]);
       } else {
-        setError(errRes?.message || 'Registration failed. Please check inputs.');
+        setError(response?.message || 'Registration failed. Please check your information.');
       }
     } finally {
       setLoading(false);
@@ -76,308 +96,324 @@ export default function Register() {
   return (
     <Box
       sx={{
-        minHeight: '100vh',
-        py: 6,
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        py: { xs: 2.5, md: 4 },
         px: 2,
-        backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.85), rgba(30, 58, 138, 0.90)), url(${gymBackground})`,
+        backgroundImage: 'linear-gradient(rgba(15, 23, 42, 0.62), rgba(30, 58, 138, 0.76)), url(/images/register_background.jpg)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
+        backgroundAttachment: { md: 'fixed' },
       }}
     >
-      <Container maxWidth="lg">
-        <Card sx={{ borderRadius: 4, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.3)' }}>
-          {/* Header Banner with Career Gym Visual Overlay */}
+      <Container maxWidth="md">
+        <Card sx={{ overflow: 'hidden', borderRadius: 3, boxShadow: '0 24px 70px rgba(15, 23, 42, 0.2)' }}>
           <Box
             sx={{
-              position: 'relative',
-              p: { xs: 3, md: 5 },
+              px: { xs: 2.5, sm: 3.5 },
+              py: { xs: 2.5, sm: 3 },
               color: '#fff',
-              backgroundImage: `linear-gradient(135deg, rgba(30, 58, 138, 0.92) 0%, rgba(37, 99, 235, 0.85) 100%), url(${registerHero})`,
-              backgroundSize: 'cover',
+              backgroundImage: 'linear-gradient(115deg, rgba(30, 64, 175, 0.94), rgba(37, 99, 235, 0.8)), url(/images/register%20form.jpg)',
               backgroundPosition: 'center',
-              display: 'flex',
-              flexDirection: { xs: 'column', md: 'row' },
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 3,
+              backgroundSize: 'cover',
             }}
           >
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                <Box
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 2,
-                    bgcolor: 'rgba(255, 255, 255, 0.2)',
-                    backdropFilter: 'blur(8px)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <FitnessCenterIcon fontSize="medium" />
-                </Box>
-                <Typography variant="h5" fontWeight={800} letterSpacing={0.5}>
-                  ApexFit Gym Registration
-                </Typography>
-              </Box>
-              <Typography variant="h4" fontWeight={800} sx={{ mt: 1, mb: 1 }}>
-                Start Your Fitness Transformation
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#bfdbfe', maxWidth: 620 }}>
-                Fill out the standard member profile below. Your information is securely maintained according to Level 7 ITLAW701 regulatory standards.
-              </Typography>
-            </Box>
-
-            <Box
-              sx={{
-                bgcolor: 'rgba(255, 255, 255, 0.15)',
-                backdropFilter: 'blur(10px)',
-                p: 2.5,
-                borderRadius: 3,
-                border: '1px solid rgba(255, 255, 255, 0.25)',
-                minWidth: { md: 260 },
-              }}
-            >
-              <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1, color: '#f8fafc' }}>
-                Included Benefits:
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                <CheckCircleOutlineIcon sx={{ color: '#34d399', fontSize: 18 }} />
-                <Typography variant="caption">Assigned Personal Trainer</Typography>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                <CheckCircleOutlineIcon sx={{ color: '#34d399', fontSize: 18 }} />
-                <Typography variant="caption">Flexible Class Bookings</Typography>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <CheckCircleOutlineIcon sx={{ color: '#34d399', fontSize: 18 }} />
-                <Typography variant="caption">Progress Charts & BMI Tracking</Typography>
-              </Box>
-            </Box>
+            <Typography variant="h4" fontWeight={800} sx={{ mb: 0.75 }}>
+              Create your FitCore account
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#dbeafe', maxWidth: 620 }}>
+              Choose a member or trainer account. Trainer accounts require administrator approval.
+            </Typography>
           </Box>
 
-          <CardContent sx={{ p: { xs: 3, sm: 5 }, bgcolor: '#ffffff' }}>
-            {error && (
-              <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
-                {error}
-              </Alert>
-            )}
+          <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+            {error && <Alert severity="error" sx={{ mb: 2.5 }}>{error}</Alert>}
 
             <form onSubmit={handleSubmit}>
-              <Typography variant="h6" fontWeight={800} color="primary.main" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box component="span" sx={{ width: 8, height: 20, bgcolor: 'primary.main', borderRadius: 1 }} />
-                1. Account & Personal Information
-              </Typography>
-              <Grid container spacing={2.5} sx={{ mt: 0.5 }}>
-                <Grid item xs={12} sm={6}>
+              <Box sx={{ mb: 2.5 }}>
+                <Typography variant="h6" fontWeight={750} sx={{ mb: 1.75 }}>
+                  Account details
+                </Typography>
+                <Box sx={twoColumnGrid}>
                   <TextField
-                    label="Full Name"
+                    label="Full name"
                     name="name"
                     required
                     fullWidth
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Alice Uwase"
-                    InputProps={{ sx: { borderRadius: 2 } }}
+                    autoComplete="name"
+                    sx={fieldSx}
                   />
-                </Grid>
-                <Grid item xs={12} sm={6}>
                   <TextField
-                    label="Email Address"
+                    label="Email address"
                     name="email"
                     type="email"
                     required
                     fullWidth
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="alice@apexfit.com"
-                    InputProps={{ sx: { borderRadius: 2 } }}
+                    autoComplete="email"
+                    sx={fieldSx}
                   />
-                </Grid>
-                <Grid item xs={12} sm={6}>
                   <TextField
-                    label="Phone Number"
+                    label="Phone number"
                     name="phone"
                     required
                     fullWidth
                     value={formData.phone}
                     onChange={handleChange}
-                    placeholder="+250 788 123 456"
-                    InputProps={{ sx: { borderRadius: 2 } }}
+                    autoComplete="tel"
+                    sx={fieldSx}
                   />
-                </Grid>
-                <Grid item xs={12} sm={3}>
                   <TextField
-                    select
-                    label="Gender"
-                    name="gender"
-                    fullWidth
-                    value={formData.gender}
-                    onChange={handleChange}
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  >
-                    <MenuItem value="male">Male</MenuItem>
-                    <MenuItem value="female">Female</MenuItem>
-                    <MenuItem value="other">Other</MenuItem>
-                  </TextField>
-                </Grid>
-                <Grid item xs={12} sm={3}>
-                  <TextField
-                    label="Date of Birth"
-                    name="date_of_birth"
-                    type="date"
-                    fullWidth
-                    InputLabelProps={{ shrink: true }}
-                    value={formData.date_of_birth}
-                    onChange={handleChange}
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <TextField
-                    label="Residential Address / City"
-                    name="address"
-                    fullWidth
-                    value={formData.address}
-                    onChange={handleChange}
-                    placeholder="e.g. Karongi, Western Province"
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    label="Account Password"
+                    label="Password"
                     name="password"
                     type="password"
                     required
                     fullWidth
                     value={formData.password}
                     onChange={handleChange}
-                    helperText="Minimum 8 characters with letters & numbers"
-                    InputProps={{ sx: { borderRadius: 2 } }}
+                    autoComplete="new-password"
+                    helperText="Use at least 6 characters."
+                    sx={fieldSx}
                   />
-                </Grid>
-                <Grid item xs={12} sm={6}>
                   <TextField
-                    label="Confirm Password"
+                    label="Confirm password"
                     name="password_confirmation"
                     type="password"
                     required
                     fullWidth
                     value={formData.password_confirmation}
                     onChange={handleChange}
-                    InputProps={{ sx: { borderRadius: 2 } }}
+                    autoComplete="new-password"
+                    sx={fieldSx}
                   />
-                </Grid>
-              </Grid>
+                </Box>
+                <TextField
+                  select
+                  label="Account type"
+                  name="role"
+                  required
+                  fullWidth
+                  value={formData.role}
+                  onChange={handleChange}
+                  helperText={formData.role === 'trainer' ? 'Trainer accounts require administrator approval.' : 'Select Member or Trainer.'}
+                  sx={{ ...fieldSx, mt: 2 }}
+                >
+                  <MenuItem value="">Select account type</MenuItem>
+                  <MenuItem value="member">Member</MenuItem>
+                  <MenuItem value="trainer">Trainer</MenuItem>
+                </TextField>
+              </Box>
 
-              <Divider sx={{ my: 4 }} />
+              {formData.role === 'member' && (
+                <Accordion
+                  disableGutters
+                  elevation={0}
+                  sx={{
+                    mt: 2,
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '12px !important',
+                    '&:before': { display: 'none' },
+                  }}
+                >
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon />}
+                    aria-controls="member-profile-content"
+                    id="member-profile-header"
+                  >
+                    <Typography fontWeight={700}>Optional member details</Typography>
+                  </AccordionSummary>
+                  <AccordionDetails id="member-profile-content" sx={{ pt: 0 }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    Add profile, emergency contact, and fitness information now or later.
+                  </Typography>
+                  <Box sx={twoColumnGrid}>
+                    <TextField
+                      select
+                      label="Gender"
+                      name="gender"
+                      fullWidth
+                      value={formData.gender}
+                      onChange={handleChange}
+                      sx={fieldSx}
+                    >
+                      <MenuItem value="">Not specified</MenuItem>
+                      <MenuItem value="male">Male</MenuItem>
+                      <MenuItem value="female">Female</MenuItem>
+                      <MenuItem value="other">Other</MenuItem>
+                    </TextField>
+                    <TextField
+                      label="Date of birth"
+                      name="date_of_birth"
+                      type="date"
+                      fullWidth
+                      value={formData.date_of_birth}
+                      onChange={handleChange}
+                      slotProps={{ inputLabel: { shrink: true } }}
+                      sx={fieldSx}
+                    />
+                    <TextField
+                      label="Address"
+                      name="address"
+                      fullWidth
+                      value={formData.address}
+                      onChange={handleChange}
+                      sx={{ ...fieldSx, gridColumn: { sm: '1 / -1' } }}
+                    />
+                  </Box>
 
-              <Typography variant="h6" fontWeight={800} color="primary.main" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box component="span" sx={{ width: 8, height: 20, bgcolor: 'primary.main', borderRadius: 1 }} />
-                2. Emergency Contact Information
-              </Typography>
-              <Grid container spacing={2.5} sx={{ mt: 0.5 }}>
-                <Grid item xs={12} sm={4}>
-                  <TextField
-                    label="Contact Person Name"
-                    name="emergency_contact_name"
-                    fullWidth
-                    value={formData.emergency_contact_name}
-                    onChange={handleChange}
-                    placeholder="Family member or guardian"
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={4}>
-                  <TextField
-                    label="Emergency Phone"
-                    name="emergency_contact_phone"
-                    fullWidth
-                    value={formData.emergency_contact_phone}
-                    onChange={handleChange}
-                    placeholder="+250 788 000 111"
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={4}>
-                  <TextField
-                    label="Relationship"
-                    name="emergency_contact_relation"
-                    fullWidth
-                    value={formData.emergency_contact_relation}
-                    onChange={handleChange}
-                    placeholder="e.g. Spouse, Brother, Parent"
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  />
-                </Grid>
-              </Grid>
+                  <Divider sx={{ my: 2.5 }} />
+                  <Typography variant="h6" fontWeight={750} sx={{ mb: 1.75 }}>
+                    Emergency contact <Typography component="span" variant="body2" color="text.secondary">(optional)</Typography>
+                  </Typography>
+                  <Box sx={{ ...twoColumnGrid, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' } }}>
+                    <TextField
+                      label="Contact name"
+                      name="emergency_contact_name"
+                      fullWidth
+                      value={formData.emergency_contact_name}
+                      onChange={handleChange}
+                      sx={fieldSx}
+                    />
+                    <TextField
+                      label="Contact phone"
+                      name="emergency_contact_phone"
+                      fullWidth
+                      value={formData.emergency_contact_phone}
+                      onChange={handleChange}
+                      sx={fieldSx}
+                    />
+                    <TextField
+                      label="Relationship"
+                      name="emergency_contact_relation"
+                      fullWidth
+                      value={formData.emergency_contact_relation}
+                      onChange={handleChange}
+                      sx={fieldSx}
+                    />
+                  </Box>
 
-              <Divider sx={{ my: 4 }} />
+                  <Divider sx={{ my: 2.5 }} />
+                  <Typography variant="h6" fontWeight={750} sx={{ mb: 1.75 }}>
+                    Fitness and health <Typography component="span" variant="body2" color="text.secondary">(optional)</Typography>
+                  </Typography>
+                  <Box sx={twoColumnGrid}>
+                    <TextField
+                      label="Fitness goals"
+                      name="fitness_goals"
+                      multiline
+                      minRows={2}
+                      fullWidth
+                      value={formData.fitness_goals}
+                      onChange={handleChange}
+                      sx={fieldSx}
+                    />
+                    <TextField
+                      label="Health notes"
+                      name="health_notes"
+                      multiline
+                      minRows={2}
+                      fullWidth
+                      value={formData.health_notes}
+                      onChange={handleChange}
+                      sx={fieldSx}
+                    />
+                  </Box>
+                  </AccordionDetails>
+                </Accordion>
+              )}
 
-              <Typography variant="h6" fontWeight={800} color="primary.main" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box component="span" sx={{ width: 8, height: 20, bgcolor: 'primary.main', borderRadius: 1 }} />
-                3. Fitness Goals & Relevant Health Notes
-              </Typography>
-              <Grid container spacing={2.5} sx={{ mt: 0.5 }}>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    label="Primary Fitness Goals"
-                    name="fitness_goals"
-                    multiline
-                    rows={3}
-                    fullWidth
-                    value={formData.fitness_goals}
-                    onChange={handleChange}
-                    placeholder="e.g. Muscle gain, cardiovascular endurance, weight loss..."
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    label="Relevant Health / Medical Notes"
-                    name="health_notes"
-                    multiline
-                    rows={3}
-                    fullWidth
-                    value={formData.health_notes}
-                    onChange={handleChange}
-                    placeholder="e.g. Previous injuries, asthma, heart considerations..."
-                    InputProps={{ sx: { borderRadius: 2 } }}
-                  />
-                </Grid>
-              </Grid>
+              {formData.role === 'trainer' && (
+                <Accordion
+                  disableGutters
+                  elevation={0}
+                  sx={{
+                    mt: 2,
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '12px !important',
+                    '&:before': { display: 'none' },
+                  }}
+                >
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon />}
+                    aria-controls="trainer-profile-content"
+                    id="trainer-profile-header"
+                  >
+                    <Typography fontWeight={700}>Optional trainer details</Typography>
+                  </AccordionSummary>
+                  <AccordionDetails id="trainer-profile-content" sx={{ pt: 0 }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    Add your experience and qualifications to support your application.
+                  </Typography>
+                  <Box sx={twoColumnGrid}>
+                    <TextField
+                      label="Specialties"
+                      name="specialties"
+                      fullWidth
+                      value={formData.specialties}
+                      onChange={handleChange}
+                      sx={fieldSx}
+                    />
+                    <TextField
+                      label="Years of experience"
+                      name="years_of_experience"
+                      type="number"
+                      fullWidth
+                      value={formData.years_of_experience}
+                      onChange={handleChange}
+                      slotProps={{ htmlInput: { min: 0 } }}
+                      sx={fieldSx}
+                    />
+                    <TextField
+                      label="Qualifications"
+                      name="qualifications"
+                      fullWidth
+                      value={formData.qualifications}
+                      onChange={handleChange}
+                      sx={{ ...fieldSx, gridColumn: { sm: '1 / -1' } }}
+                    />
+                    <TextField
+                      label="Professional bio"
+                      name="bio"
+                      multiline
+                      minRows={2}
+                      fullWidth
+                      value={formData.bio}
+                      onChange={handleChange}
+                      sx={{ ...fieldSx, gridColumn: { sm: '1 / -1' } }}
+                    />
+                  </Box>
+                  </AccordionDetails>
+                </Accordion>
+              )}
 
               <Button
                 type="submit"
                 fullWidth
                 variant="contained"
                 size="large"
-                disabled={loading}
-                sx={{
-                  mt: 4,
-                  py: 1.6,
-                  fontSize: '1.05rem',
-                  fontWeight: 700,
-                  borderRadius: 2,
-                  boxShadow: '0 4px 14px rgba(37,99,235,0.35)',
-                }}
+                disabled={loading || !formData.role}
                 startIcon={<HowToRegIcon />}
+                sx={{ mt: 3, py: 1.3, fontWeight: 700 }}
               >
-                {loading ? <CircularProgress size={24} color="inherit" /> : 'Register & Create Membership Profile'}
+                {loading
+                  ? <CircularProgress size={24} color="inherit" />
+                  : !formData.role
+                    ? 'Choose account type to continue'
+                  : formData.role === 'trainer'
+                    ? 'Submit trainer application'
+                    : 'Create member account'}
               </Button>
 
-              <Box sx={{ textAlign: 'center', mt: 3 }}>
-                <Typography variant="body2" color="text.secondary">
-                  Already registered?{' '}
-                  <RouterLink to="/login" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}>
-                    Sign in to your account
-                  </RouterLink>
-                </Typography>
-              </Box>
+              <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mt: 2.5 }}>
+                Already have an account?{' '}
+                <RouterLink to="/login" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}>
+                  Sign in
+                </RouterLink>
+              </Typography>
             </form>
           </CardContent>
         </Card>

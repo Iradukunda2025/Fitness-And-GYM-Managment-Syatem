@@ -29,7 +29,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::get('/login-challenge', [AuthController::class, 'loginChallenge'])->middleware('throttle:login-challenge');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::get('/membership-plans', [MembershipPlanController::class, 'index']);
 Route::get('/membership-plans/{id}', [MembershipPlanController::class, 'show']);
@@ -66,6 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/conversations', [MessagingController::class, 'startConversation']);
     Route::get('/conversations/{id}/messages', [MessagingController::class, 'messages']);
     Route::post('/conversations/{id}/messages', [MessagingController::class, 'sendMessage']);
+    Route::middleware('role:trainer')->post('/conversations/group-messages', [MessagingController::class, 'sendGroupMessage']);
 
     // Memberships & Subscriptions
     Route::get('/memberships', [MembershipController::class, 'index']);

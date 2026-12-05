@@ -43,6 +43,7 @@ import NotificationBell from './NotificationBell';
 import { useAuth } from '../context/AuthContext';
 
 const DRAWER_WIDTH = 270;
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Layout() {
   const theme = useTheme();
@@ -161,7 +162,7 @@ export default function Layout() {
         </Box>
         <Box>
           <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.1, color: '#0f172a' }}>
-            ApexFit Gym
+            FitCore Gym
           </Typography>
           <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600, letterSpacing: 0.5 }}>
             MANAGEMENT SYSTEM
@@ -324,7 +325,7 @@ export default function Layout() {
 
             <Box>
               <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#0f172a', lineHeight: 1.2 }}>
-                {currentNav?.title || 'ApexFit Platform'}
+                {currentNav?.title || 'FitCore Platform'}
               </Typography>
               <Typography variant="caption" sx={{ color: '#64748b', display: { xs: 'none', sm: 'block' } }}>
                 Active Session: <strong>{user?.name}</strong> • Role: <strong>{roleTheme.label}</strong>
@@ -458,33 +459,47 @@ export default function Layout() {
         <Box
           component="footer"
           sx={{
-            py: 3,
+            py: 3.5,
             px: { xs: 2, sm: 4 },
-            bgcolor: '#ffffff',
-            borderTop: '1px solid #e2e8f0',
+            color: '#e2e8f0',
+            background: 'linear-gradient(110deg, #0b1730 0%, #142b4c 100%)',
+            borderTop: `3px solid ${roleTheme.accentColor}`,
             mt: 'auto',
           }}
         >
           <Box
             sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              justifyContent: 'space-between',
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1.4fr 1fr auto' },
               alignItems: 'center',
-              gap: 1.5,
+              gap: { xs: 2, md: 4 },
               maxWidth: 'xl',
               mx: 'auto',
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <FitnessCenterIcon sx={{ color: roleTheme.accentColor, fontSize: 20 }} />
-              <Typography variant="body2" fontWeight={700} sx={{ color: '#0f172a' }}>
-                ApexFit Gym Management System
+            <Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
+                <FitnessCenterIcon sx={{ color: '#7dd3fc', fontSize: 20 }} />
+                <Typography variant="body2" fontWeight={800} color="#fff">
+                  FitCore Gym Management
+                </Typography>
+              </Box>
+              <Typography variant="caption" sx={{ color: '#b8c7dc', lineHeight: 1.7 }}>
+                Memberships, training, classes, and fitness progress in one workspace.
               </Typography>
             </Box>
 
-            <Typography variant="caption" sx={{ color: '#64748b', textAlign: { xs: 'center', sm: 'right' } }}>
-              TVET Level 7 ITLAW701 • Advanced Web Application • © {new Date().getFullYear()} All Rights Reserved
+            <Box sx={{ textAlign: { xs: 'left', sm: 'center' } }}>
+              <Typography variant="overline" fontWeight={800} letterSpacing={1} sx={{ color: '#b8c7dc' }}>
+                Current workspace
+              </Typography>
+              <Typography variant="body2" fontWeight={700} color="#fff">
+                {roleTheme.label}
+              </Typography>
+            </Box>
+
+            <Typography variant="caption" sx={{ color: '#94a3b8', textAlign: { xs: 'left', sm: 'right' } }}>
+              Copyright {CURRENT_YEAR} FitCore. All rights reserved.
             </Typography>
           </Box>
         </Box>

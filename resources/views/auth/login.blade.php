@@ -10,6 +10,6 @@
     <button type="submit" class="auth-button">Login</button>
 </form>
 <div class="mt-4 text-center">
-    <a href="{{ route('register') }}" class="text-sm text-indigo-600 hover:underline">Don’t have an account? Register</a>
+    <a href="{{ route('register') }}" class="text-sm text-indigo-600 hover:underline">Don't have an account? Register</a>
 </div>
 @endsection

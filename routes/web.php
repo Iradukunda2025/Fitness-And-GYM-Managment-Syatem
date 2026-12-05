@@ -2,10 +2,18 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+$frontend = static function () {
+    $frontendIndex = public_path('frontend-app/index.html');
 
-// Auth pages
-Route::view('/login', 'auth.login')->name('login');
-Route::view('/register', 'auth.register')->name('register');
+    if (is_file($frontendIndex)) {
+        return response()->file($frontendIndex);
+    }
+
+    return response()->view('landing');
+};
+
+Route::view('/landing', 'landing')->name('landing');
+Route::get('/', $frontend);
+Route::get('/login', $frontend)->name('login');
+Route::get('/register', $frontend)->name('register');
+Route::get('/{path}', $frontend)->where('path', '.*');

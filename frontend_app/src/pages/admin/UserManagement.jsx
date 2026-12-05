@@ -226,6 +226,7 @@ export default function UserManagement() {
               >
                 <MenuItem value="">All Statuses</MenuItem>
                 <MenuItem value="active">Active</MenuItem>
+                <MenuItem value="pending">Pending</MenuItem>
                 <MenuItem value="suspended">Suspended</MenuItem>
                 <MenuItem value="deactivated">Deactivated</MenuItem>
               </TextField>
@@ -316,6 +317,7 @@ export default function UserManagement() {
                               sx={{ minWidth: 120 }}
                             >
                               <MenuItem value="active">Active</MenuItem>
+                              <MenuItem value="pending" disabled>Pending approval</MenuItem>
                               <MenuItem value="suspended">Suspended</MenuItem>
                               <MenuItem value="deactivated">Deactivated</MenuItem>
                             </TextField>

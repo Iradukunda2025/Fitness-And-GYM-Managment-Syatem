@@ -52,7 +52,7 @@ export default function ReceiptModal({ open, onClose, receipt, invoice }) {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <FitnessCenterIcon color="primary" />
           <Typography variant="h6" fontWeight={700}>
-            ApexFit Sports & Gym
+            FitCore Sports & Gym
           </Typography>
         </Box>
 
@@ -68,7 +68,7 @@ export default function ReceiptModal({ open, onClose, receipt, invoice }) {
         <Box id="printable-receipt" sx={{ p: 1 }}>
           <Box sx={{ textAlign: 'center', mb: 3 }}>
             <Typography variant="subtitle2" color="text.secondary">
-              ApexFit Integrated Fitness Facilities
+              FitCore Integrated Fitness Facilities
             </Typography>
 
             <Typography
@@ -247,7 +247,7 @@ export default function ReceiptModal({ open, onClose, receipt, invoice }) {
             }}
           >
             <Typography variant="caption" color="text.secondary" display="block">
-              Thank you for training with ApexFit. This computer-generated
+              Thank you for training with FitCore. This computer-generated
               receipt is valid without signature.
             </Typography>
           </Box>

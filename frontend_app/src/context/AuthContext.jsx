@@ -40,8 +40,12 @@ export const AuthProvider = ({ children }) => {
     fetchCurrentUser();
   }, []);
 
-  const login = async (email, password) => {
-    const res = await api.post('/login', { email, password });
+  const login = async (email, password, humanVerification) => {
+    const res = await api.post('/login', {
+      email,
+      password,
+      ...humanVerification,
+    });
     const { access_token, user: userData } = res.data;
     localStorage.setItem('gym_auth_token', access_token);
     localStorage.setItem('gym_user', JSON.stringify(userData));
@@ -52,12 +56,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (formData) => {
     const res = await api.post('/register', formData);
-    const { access_token, user: userData } = res.data;
-    localStorage.setItem('gym_auth_token', access_token);
-    localStorage.setItem('gym_user', JSON.stringify(userData));
-    setToken(access_token);
-    setUser(userData);
-    return userData;
+    return res.data;
   };
 
   const logout = async () => {

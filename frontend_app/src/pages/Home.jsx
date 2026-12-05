@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -15,20 +15,61 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
-  AppBar,
-  Toolbar,
   Divider,
   Paper,
-  Avatar
+  Avatar,
+  IconButton
 } from '@mui/material';
 
-import heroImg from '../assets/g1.jpg';
+import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import PauseIcon from '@mui/icons-material/Pause';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+
+const heroImg = '/images/landing%20page%202.jpg';
 import classImg1 from '../assets/g2.jpg';
 import trainerImg1 from '../assets/g3.jpg';
 import gymEquipImg from '../assets/g4.jpg';
 import memberWorkoutImg from '../assets/g5.jpg';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+
+const heroSlides = [
+  {
+    label: 'FITNESS THAT FITS YOUR LIFE',
+    title: 'Elevate Your Fitness & Health with Modern Technology',
+    description:
+      'Manage gym memberships, book live classes with certified trainers, track personal workout metrics, and achieve your peak physical condition seamlessly.',
+    image: heroImg,
+  },
+  {
+    label: 'GROUP FITNESS & WELLNESS',
+    title: 'Find a class that keeps you moving',
+    description:
+      'Discover energizing group sessions, reserve your spot, and train alongside a community that helps you stay motivated.',
+    image: classImg1,
+  },
+  {
+    label: 'EXPERT COACHING',
+    title: 'Get guidance for every goal',
+    description:
+      'Connect with experienced coaches, follow a personal workout plan, and make every training session count.',
+    image: trainerImg1,
+  },
+  {
+    label: 'YOUR TRAINING SPACE',
+    title: 'Make every workout count',
+    description:
+      'Explore the equipment, classes, and membership options that help you build a stronger, healthier routine.',
+    image: gymEquipImg,
+  },
+  {
+    label: 'STRENGTH & PROGRESS',
+    title: 'Celebrate every step forward',
+    description:
+      'Track your progress, build consistency, and keep moving toward the milestones that matter to you.',
+    image: memberWorkoutImg,
+  },
+];
 
 // Local icons: no @mui/icons-material dependency required.
 const LocalIcon = ({ children, color, fontSize = 22, sx = {} }) => {
@@ -56,20 +97,12 @@ const LocalIcon = ({ children, color, fontSize = 22, sx = {} }) => {
   );
 };
 
-const FitnessCenterIcon = (props) => (
-  <LocalIcon {...props}>🏋️</LocalIcon>
-);
-
 const CheckCircleIcon = (props) => (
   <LocalIcon {...props}>✓</LocalIcon>
 );
 
 const AccessTimeIcon = (props) => (
   <LocalIcon {...props}>🕒</LocalIcon>
-);
-
-const ArrowForwardIcon = (props) => (
-  <LocalIcon {...props}>➜</LocalIcon>
 );
 
 // Safely convert API responses into arrays.
@@ -95,11 +128,28 @@ const getArray = (response) => {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const heroPointerInteraction = useRef(false);
 
   const [plans, setPlans] = useState([]);
   const [classes, setClasses] = useState([]);
   const [trainers, setTrainers] = useState([]);
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+  const [isHeroManuallyPaused, setIsHeroManuallyPaused] = useState(false);
+  const [isHeroHovered, setIsHeroHovered] = useState(false);
+  const [isHeroFocused, setIsHeroFocused] = useState(false);
+  const [isHeroTouching, setIsHeroTouching] = useState(false);
+  const isHeroPaused =
+    isHeroManuallyPaused || isHeroHovered || isHeroFocused || isHeroTouching;
+
+  useEffect(() => {
+    if (isHeroPaused) return undefined;
+
+    const timer = window.setTimeout(() => {
+      setActiveHeroSlide((current) => (current + 1) % heroSlides.length);
+    }, 5000);
+
+    return () => window.clearTimeout(timer);
+  }, [activeHeroSlide, isHeroPaused]);
 
   useEffect(() => {
     let isMounted = true;
@@ -129,80 +179,44 @@ export default function Home() {
     };
   }, []);
 
+  const currentHeroSlide = heroSlides[activeHeroSlide];
+
+  const changeHeroSlide = (offset) => {
+    setActiveHeroSlide(
+      (current) => (current + offset + heroSlides.length) % heroSlides.length
+    );
+  };
+
   return (
-    <Box sx={{ bgcolor: '#ffffff', minHeight: '100vh' }}>
-
-      {/* Public Navigation */}
-      <AppBar
-        position="sticky"
-        elevation={0}
-        sx={{
-          bgcolor: '#ffffff',
-          borderBottom: '1px solid #e2e8f0'
-        }}
-      >
-        <Container maxWidth="lg">
-          <Toolbar sx={{ justifyContent: 'space-between', px: 0 }}>
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 2,
-                  bgcolor: 'primary.main',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff'
-                }}
-              >
-                <FitnessCenterIcon />
-              </Box>
-
-              <Typography
-                variant="h6"
-                fontWeight={800}
-                color="primary.main"
-              >
-                ApexFit Gym
-              </Typography>
-            </Box>
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              {user ? (
-                <Button
-                  variant="contained"
-                  onClick={() => navigate(`/${user.role}/dashboard`)}
-                  endIcon={<ArrowForwardIcon />}
-                >
-                  Go to Dashboard ({user.role})
-                </Button>
-              ) : (
-                <>
-                  <Button
-                    variant="text"
-                    onClick={() => navigate('/login')}
-                  >
-                    Sign In
-                  </Button>
-
-                  <Button
-                    variant="contained"
-                    onClick={() => navigate('/register')}
-                  >
-                    Join Now
-                  </Button>
-                </>
-              )}
-            </Box>
-
-          </Toolbar>
-        </Container>
-      </AppBar>
+    <Box sx={{ bgcolor: '#ffffff', flex: 1 }}>
 
       {/* Hero Section */}
       <Box
+        onMouseEnter={() => setIsHeroHovered(true)}
+        onMouseLeave={() => setIsHeroHovered(false)}
+        onPointerDownCapture={() => {
+          heroPointerInteraction.current = true;
+          setIsHeroFocused(false);
+        }}
+        onPointerUpCapture={() => {
+          heroPointerInteraction.current = false;
+        }}
+        onPointerCancelCapture={() => {
+          heroPointerInteraction.current = false;
+        }}
+        onFocusCapture={() => {
+          if (!heroPointerInteraction.current) {
+            setIsHeroFocused(true);
+          }
+        }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setIsHeroFocused(false);
+          }
+        }}
+        onTouchStart={() => setIsHeroTouching(true)}
+        onTouchEnd={() => setIsHeroTouching(false)}
+        onTouchCancel={() => setIsHeroTouching(false)}
         sx={{
           bgcolor: '#0f172a',
           color: '#ffffff',
@@ -210,46 +224,67 @@ export default function Home() {
           pb: { xs: 10, md: 14 },
           position: 'relative',
           overflow: 'hidden',
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)'
+          background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
         }}
       >
+        {heroSlides.map((slide, index) => (
+          <Box
+            key={slide.label}
+            component="img"
+            src={slide.image}
+            alt=""
+            aria-hidden="true"
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              opacity: index === activeHeroSlide ? 0.38 : 0,
+              transition: 'opacity 900ms ease-in-out',
+              zIndex: 0,
+              '@media (prefers-reduced-motion: reduce)': {
+                transition: 'none',
+              },
+            }}
+          />
+        ))}
+
         <Box
-          component="img"
-          src={heroImg}
-          alt="ApexFit Gym fitness training"
+          aria-hidden="true"
           sx={{
             position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            opacity: 0.3,
-            zIndex: 0
+            inset: 0,
+            background:
+              'linear-gradient(90deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.52) 58%, rgba(30, 27, 75, 0.48) 100%)',
+            zIndex: 1,
           }}
         />
 
-        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
+        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2 }}>
           <Grid container spacing={4} alignItems="center">
 
             <Grid item xs={12} md={7}>
-              <Chip
-                label="TVET LEVEL 7 ITLAW701 ASSESSED PLATFORM"
-                color="secondary"
-                size="small"
-                sx={{
-                  mb: 2,
-                  fontWeight: 700,
-                  letterSpacing: 0.5
-                }}
-              />
-
+              <Typography
+                variant="overline"
+                fontWeight={700}
+                letterSpacing={1.4}
+                sx={{ color: '#7dd3fc' }}
+              >
+                {currentHeroSlide.label}
+              </Typography>
               <Typography
                 variant="h2"
                 fontWeight={800}
-                sx={{ mb: 2, lineHeight: 1.15 }}
+                sx={{
+                  mb: 2,
+                  lineHeight: 1.15,
+                  fontSize: { xs: '2.25rem', md: '3rem' },
+                  maxWidth: 720,
+                }}
               >
-                Elevate Your Fitness & Health with Modern Technology
+                {currentHeroSlide.title}
               </Typography>
 
               <Typography
@@ -261,9 +296,7 @@ export default function Home() {
                   maxWidth: 540
                 }}
               >
-                Manage gym memberships, book live classes with certified
-                trainers, track personal workout metrics, and achieve
-                your peak physical condition seamlessly.
+                {currentHeroSlide.description}
               </Typography>
 
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -308,7 +341,7 @@ export default function Home() {
                 }}
               >
                 <Typography variant="h6" fontWeight={700} gutterBottom>
-                  🔥 Why Train at ApexFit?
+                  🔥 Why Train at FitCore?
                 </Typography>
 
                 <List dense>
@@ -330,6 +363,73 @@ export default function Home() {
             </Grid>
 
           </Grid>
+
+          <Box
+            role="region"
+            aria-label="Featured fitness highlights"
+            aria-roledescription="carousel"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: { xs: 'center', md: 'flex-start' },
+              gap: 1,
+              mt: 3,
+              color: '#fff',
+            }}
+          >
+            <IconButton
+              aria-label="Previous featured highlight"
+              onClick={() => changeHeroSlide(-1)}
+              sx={{ color: 'inherit' }}
+            >
+              <ArrowBackIosNewIcon fontSize="small" />
+            </IconButton>
+
+            {heroSlides.map((slide, index) => (
+              <IconButton
+                key={slide.label}
+                aria-label={`Show ${slide.label.toLowerCase()} highlight`}
+                aria-current={index === activeHeroSlide ? 'true' : undefined}
+                onClick={() => setActiveHeroSlide(index)}
+                sx={{ p: 1, color: 'inherit' }}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    display: 'block',
+                    width: index === activeHeroSlide ? 22 : 8,
+                    height: 8,
+                    borderRadius: 4,
+                    bgcolor:
+                      index === activeHeroSlide
+                        ? '#7dd3fc'
+                        : 'rgba(255,255,255,0.65)',
+                    transition: 'width 200ms ease',
+                  }}
+                />
+              </IconButton>
+            ))}
+
+            <IconButton
+              aria-label="Next featured highlight"
+              onClick={() => changeHeroSlide(1)}
+              sx={{ color: 'inherit' }}
+            >
+              <ArrowForwardIosIcon fontSize="small" />
+            </IconButton>
+
+            <IconButton
+              aria-label={
+                isHeroManuallyPaused
+                  ? 'Resume automatic highlights'
+                  : 'Pause automatic highlights'
+              }
+              onClick={() => setIsHeroManuallyPaused((paused) => !paused)}
+              sx={{ ml: 1, color: 'inherit' }}
+            >
+              {isHeroManuallyPaused ? <PlayArrowIcon /> : <PauseIcon />}
+            </IconButton>
+          </Box>
         </Container>
       </Box>
 
@@ -477,7 +577,7 @@ export default function Home() {
       </Box>
 
       {/* Featured Classes Section */}
-      <Box sx={{ py: 10, bgcolor: '#ffffff' }}>
+      <Box id="classes-section" sx={{ py: 10, bgcolor: '#ffffff' }}>
         <Container maxWidth="lg">
 
           <Box sx={{ textAlign: 'center', mb: 6 }}>
@@ -589,7 +689,7 @@ export default function Home() {
       </Box>
 
       {/* Certified Trainers Showcase */}
-      <Box sx={{ py: 10, bgcolor: '#f8fafc' }}>
+      <Box id="trainers-section" sx={{ py: 10, bgcolor: '#f8fafc' }}>
         <Container maxWidth="lg">
 
           <Box sx={{ textAlign: 'center', mb: 6 }}>
@@ -670,78 +770,6 @@ export default function Home() {
             </Typography>
           )}
 
-        </Container>
-      </Box>
-
-      {/* Footer */}
-      <Box sx={{ bgcolor: '#0f172a', color: '#ffffff', py: 6 }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={4} justifyContent="space-between">
-
-            <Grid item xs={12} md={4}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  mb: 1
-                }}
-              >
-                <FitnessCenterIcon color="primary" />
-
-                <Typography variant="h6" fontWeight={700}>
-                  ApexFit Sports & Gym
-                </Typography>
-              </Box>
-
-              <Typography variant="body2" sx={{ color: '#94a3b8' }}>
-                Integrated digital platform for gym membership, class
-                scheduling, trainer allocation, and fitness tracking.
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12} md={4}>
-              <Typography variant="subtitle2" fontWeight={700} gutterBottom>
-                ACADEMIC ACCREDITATION
-              </Typography>
-
-              <Typography
-                variant="caption"
-                sx={{ color: '#94a3b8', display: 'block' }}
-              >
-                Module: ITLAW701 – Advanced Web Technologies
-              </Typography>
-
-              <Typography
-                variant="caption"
-                sx={{ color: '#94a3b8', display: 'block' }}
-              >
-                TVET Certificate VII in Information Technology
-              </Typography>
-
-              <Typography
-                variant="caption"
-                sx={{ color: '#94a3b8', display: 'block' }}
-              >
-                Training Centre: RP Karongi College
-              </Typography>
-            </Grid>
-
-          </Grid>
-
-          <Divider sx={{ my: 4, borderColor: '#1e293b' }} />
-
-          <Typography
-            variant="caption"
-            sx={{
-              color: '#64748b',
-              display: 'block',
-              textAlign: 'center'
-            }}
-          >
-            © {new Date().getFullYear()} ApexFit Gym Management System.
-            All rights reserved.
-          </Typography>
         </Container>
       </Box>
 

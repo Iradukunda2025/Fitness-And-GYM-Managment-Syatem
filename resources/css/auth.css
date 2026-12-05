@@ -1,5 +1,6 @@
-/* Custom auth page styles */
-/* Adjust form spacing and button hover */
+/* Auth page styles - compatible with Tailwind v4 */
+@reference "tailwindcss";
+
 .auth-input {
     @apply w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500;
 }
